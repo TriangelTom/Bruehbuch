@@ -65,8 +65,10 @@ async function loadForm(editId: string | undefined, params: URLSearchParams): Pr
   if (!choice) return 'no-beans'
   const wanted = params.get('bohne')
   const beanId = beans.find((bean) => bean.id === wanted)?.id ?? choice.beanId
-  const last = await getLastBrew(beanId, choice.method)
-  const initial = prefill(beanId, choice.method, last, settings, grinder)
+  const wantedMethod = params.get('methode')
+  const method = wantedMethod === 'espresso' || wantedMethod === 'pourover' ? wantedMethod : choice.method
+  const last = await getLastBrew(beanId, method)
+  const initial = prefill(beanId, method, last, settings, grinder)
   return { brewId: null, initial, tip: await tipFor(last), beans, settings, grinder }
 }
 

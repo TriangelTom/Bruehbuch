@@ -100,6 +100,9 @@ export function BrewDetailPage() {
         <Link to={`/bezug/neu?von=${brew.id}`} className={buttonStyles.secondary}>
           Nochmal so
         </Link>
+        <Link to={`/rezepte/neu?bezug=${brew.id}`} className={buttonStyles.secondary}>
+          Als Rezept speichern
+        </Link>
         <ConfirmDelete
           label="Bezug löschen"
           question="Diesen Bezug löschen? Das lässt sich nicht rückgängig machen."

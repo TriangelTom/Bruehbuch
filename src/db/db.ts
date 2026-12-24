@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { defaultGrinder, defaultSettings } from './defaults'
+import { starterRecipes } from './starterRecipes'
 import type { Bean, Brew, Grinder, Photo, Pin, Recipe, Settings } from './types'
 
 export class BrewDatabase extends Dexie {
@@ -23,10 +24,14 @@ export class BrewDatabase extends Dexie {
       recipes: 'id, method',
       settings: 'id',
     })
+    // Handys, auf denen die App schon lief, bekommen die Startrezepte nachträglich dazu.
+    this.version(2).upgrade((transaction) => transaction.table('recipes').bulkPut(starterRecipes()))
+
     // Läuft genau einmal, wenn die Datenbank auf einem Gerät neu entsteht.
     this.on('populate', () => {
       void this.grinders.add(defaultGrinder())
       void this.settings.add(defaultSettings())
+      void this.recipes.bulkAdd(starterRecipes())
     })
   }
 }

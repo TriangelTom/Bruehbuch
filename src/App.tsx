@@ -7,6 +7,8 @@ import { BrewDetailPage } from './pages/BrewDetailPage'
 import { BrewFormPage } from './pages/BrewFormPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
+import { RecipeDetailPage } from './pages/RecipeDetailPage'
+import { RecipeFormPage } from './pages/RecipeFormPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
 
@@ -18,6 +20,7 @@ export function App() {
         <Route path="bohnen" element={<BeansPage />} />
         <Route path="bohnen/:id" element={<BeanDetailPage />} />
         <Route path="rezepte" element={<RecipesPage />} />
+        <Route path="rezepte/:id" element={<RecipeDetailPage />} />
         <Route path="verlauf" element={<HistoryPage />} />
         <Route path="verlauf/:id" element={<BrewDetailPage />} />
         <Route path="einstellungen" element={<SettingsPage />} />
@@ -28,6 +31,8 @@ export function App() {
         <Route path="bezug/:id/bearbeiten" element={<BrewFormPage />} />
         <Route path="bohnen/neu" element={<BeanFormPage />} />
         <Route path="bohnen/:id/bearbeiten" element={<BeanFormPage />} />
+        <Route path="rezepte/neu" element={<RecipeFormPage />} />
+        <Route path="rezepte/:id/bearbeiten" element={<RecipeFormPage />} />
       </Route>
     </Routes>
   )
