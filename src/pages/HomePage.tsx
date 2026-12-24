@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Settings } from 'lucide-react'
+import { ChevronRight, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 import { BrewRow, SetupValues } from '../components/brew'
 import { buttonStyles, EmptyState, PageHeader } from '../components/ui'
 import { type BrewWithBean, getHome } from '../db/brews'
 import { roastAge } from '../lib/date'
+import { formatChange } from '../lib/dialIn'
 import { METHOD_LABELS } from '../lib/labels'
 
 export function HomePage() {
@@ -28,7 +29,7 @@ export function HomePage() {
   )
 }
 
-function HomeContent({ hasBeans, best, last }: Awaited<ReturnType<typeof getHome>>) {
+function HomeContent({ hasBeans, best, last, advice }: Awaited<ReturnType<typeof getHome>>) {
   if (!hasBeans && !last) {
     return (
       <>
@@ -63,6 +64,18 @@ function HomeContent({ hasBeans, best, last }: Awaited<ReturnType<typeof getHome
           <div className="-mx-3">
             <BrewRow entry={last} />
           </div>
+          {advice?.change && (
+            <Link
+              to={`/bezug/neu?von=${last.brew.id}&tipp=1`}
+              className="mt-2 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 active:bg-line"
+            >
+              <span>
+                <span className="block text-sm text-muted">Nächster Versuch: {advice.title}</span>
+                <span className="block font-medium tabular-nums">{formatChange(advice.change)}</span>
+              </span>
+              <ChevronRight size={20} aria-hidden className="shrink-0 text-muted" />
+            </Link>
+          )}
         </section>
       )}
     </>

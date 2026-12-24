@@ -6,17 +6,20 @@ import {
   BackHeader, buttonStyles, Choice, EmptyState, NumberField, SAVE_ERROR, SaveBar, SelectField, TextInput,
 } from '../components/ui'
 import { getBean, listBeans } from '../db/beans'
-import { getBrew, getDefaultChoice, getPrefill, getSetup, saveBrew } from '../db/brews'
+import { adviceFor, getBrew, getDefaultChoice, getLastBrew, getSetup, saveBrew } from '../db/brews'
 import type { Bean, Brew, Grinder, Method, Settings } from '../db/types'
 import { type BrewInput, formatRatio, prefill } from '../lib/brew'
+import type { Change } from '../lib/dialIn'
 import { METHOD_OPTIONS } from '../lib/labels'
-import { formatSeconds } from '../lib/number'
+import { formatNumber, formatSeconds } from '../lib/number'
 import { useStopwatch } from '../lib/stopwatch'
 
 interface FormData {
   /** Gesetzt, wenn ein vorhandener Bezug bearbeitet wird. */
   brewId: string | null
   initial: BrewInput
+  /** Vorschlag der Einstellhilfe zum Bezug, von dem vorausgefüllt wurde. */
+  tip: Change | null
   beans: Bean[]
   settings: Settings
   grinder: Grinder
@@ -30,6 +33,8 @@ function toInput(brew: Brew): BrewInput {
     bloom, pours, rating, taste, notes,
   }
 }
+
+const tipFor = async (brew: Brew | undefined) => (brew ? ((await adviceFor(brew))?.change ?? null) : null)
 
 async function loadForm(editId: string | undefined, params: URLSearchParams): Promise<FormData | 'no-beans' | 'not-found'> {
   const { settings, grinder } = await getSetup()
@@ -45,20 +50,24 @@ async function loadForm(editId: string | undefined, params: URLSearchParams): Pr
   if (editId) {
     const brew = await getBrew(editId)
     if (!brew) return 'not-found'
-    return { brewId: brew.id, initial: toInput(brew), beans: await withBean(brew.beanId), settings, grinder }
+    return { brewId: brew.id, initial: toInput(brew), tip: null, beans: await withBean(brew.beanId), settings, grinder }
   }
 
   const template = await getBrew(params.get('von') ?? '')
   if (template) {
     const initial = prefill(template.beanId, template.method, template, settings, grinder)
-    return { brewId: null, initial, beans: await withBean(template.beanId), settings, grinder }
+    const tip = await tipFor(template)
+    if (tip && params.has('tipp')) Object.assign(initial, { [tip.field]: tip.to })
+    return { brewId: null, initial, tip, beans: await withBean(template.beanId), settings, grinder }
   }
 
   const choice = await getDefaultChoice()
   if (!choice) return 'no-beans'
   const wanted = params.get('bohne')
   const beanId = beans.find((bean) => bean.id === wanted)?.id ?? choice.beanId
-  return { brewId: null, initial: await getPrefill(beanId, choice.method), beans, settings, grinder }
+  const last = await getLastBrew(beanId, choice.method)
+  const initial = prefill(beanId, choice.method, last, settings, grinder)
+  return { brewId: null, initial, tip: await tipFor(last), beans, settings, grinder }
 }
 
 export function BrewFormPage() {
@@ -99,13 +108,14 @@ export function BrewFormPage() {
   return <BrewForm {...data} />
 }
 
-function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
+function BrewForm({ brewId, initial, tip: initialTip, beans, settings, grinder }: FormData) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(initial)
   // Immer der neueste Stand, auch wenn ein Feld erst beim Tippen auf „Speichern" verlassen wird.
   const latest = useRef(draft)
   // false: Die Zeit stammt noch vom letzten Bezug.
   const [timeIsFresh, setTimeIsFresh] = useState(brewId !== null)
+  const [tip, setTip] = useState(initialTip)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const watch = useStopwatch()
@@ -129,9 +139,18 @@ function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
       update({ beanId, method })
       return
     }
-    const next = await getPrefill(beanId, method)
+    const last = await getLastBrew(beanId, method)
+    const next = prefill(beanId, method, last, settings, grinder)
+    setTip(await tipFor(last))
     const { seconds, rating, taste, notes } = latest.current
     update({ ...next, rating, taste, notes, seconds: timeIsFresh ? seconds : next.seconds })
+  }
+
+  /** Kurzer Hinweis direkt am betroffenen Feld. */
+  function tipHint(field: Change['field']): string | undefined {
+    if (tip?.field !== field) return undefined
+    if (draft[field] === tip.from) return `Tipp: ${formatNumber(tip.to)}`
+    return draft[field] === tip.to ? `Tipp, vorher ${formatNumber(tip.from)}` : undefined
   }
 
   async function submit(event: FormEvent) {
@@ -204,6 +223,7 @@ function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
           />
           <NumberField
             label="Mahlgrad"
+            hint={tipHint('grind')}
             step={grinder.byMethod[draft.method].step}
             min={grinder.min}
             max={grinder.max}
@@ -220,7 +240,7 @@ function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
           />
           <NumberField
             label={isEspresso ? 'Gramm raus' : 'Wasser'}
-            hint={`Ratio ${formatRatio(draft.doseGrams, draft.outGrams)}`}
+            hint={[`Ratio ${formatRatio(draft.doseGrams, draft.outGrams)}`, tipHint('outGrams')].filter(Boolean).join(' · ')}
             unit="g"
             step={isEspresso ? 1 : 10}
             min={1}
@@ -232,6 +252,7 @@ function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
         {!isEspresso && (
           <KettleTemperature
             options={settings.kettleTemperatures}
+            hint={tipHint('temperatureC')}
             value={draft.temperatureC}
             onChange={(temperatureC) => update({ temperatureC })}
           />
@@ -271,13 +292,19 @@ function BrewForm({ brewId, initial, beans, settings, grinder }: FormData) {
   )
 }
 
-function KettleTemperature(props: { options: number[]; value: number | null; onChange: (value: number) => void }) {
-  const { options, value, onChange } = props
+interface KettleTemperatureProps {
+  options: number[]
+  hint?: string
+  value: number | null
+  onChange: (value: number) => void
+}
+
+function KettleTemperature({ options, hint, value, onChange }: KettleTemperatureProps) {
   const [custom, setCustom] = useState(value !== null && !options.includes(value))
   return (
     <div className="space-y-2">
       <Choice
-        label="Temperatur in °C"
+        label={hint ? `Temperatur in °C · ${hint}` : 'Temperatur in °C'}
         value={custom ? 'custom' : String(value)}
         onChange={(next) => {
           setCustom(next === 'custom')

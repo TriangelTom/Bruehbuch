@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Pin, PinOff } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { RatingChoice, SetupValues, TasteChoice } from '../components/brew'
+import { AdviceCard, RatingChoice, SetupValues, TasteChoice } from '../components/brew'
 import { BackHeader, buttonStyles, ConfirmDelete, EmptyState } from '../components/ui'
-import { deleteBrew, getBrew, isPinned, pinBrew, rateBrew, unpinBrew } from '../db/brews'
+import { adviceFor, deleteBrew, getBrew, isPinned, pinBrew, rateBrew, unpinBrew } from '../db/brews'
 import { db } from '../db/db'
 import { formatMoment } from '../lib/date'
 import { METHOD_LABELS } from '../lib/labels'
@@ -20,6 +20,7 @@ export function BrewDetailPage() {
       bean: await db.beans.get(brew.beanId),
       grinder: await db.grinders.get(brew.grinderId),
       pinned: await isPinned(id),
+      advice: await adviceFor(brew),
     }
   }, [id])
 
@@ -33,7 +34,7 @@ export function BrewDetailPage() {
     )
   }
 
-  const { brew, bean, grinder, pinned } = data
+  const { brew, bean, grinder, pinned, advice } = data
   return (
     <>
       <BackHeader
@@ -78,6 +79,11 @@ export function BrewDetailPage() {
 
       <div className="mb-8 space-y-6">
         <TasteChoice value={brew.taste} onChange={(taste) => void rateBrew(brew.id, { taste })} />
+        {advice ? (
+          <AdviceCard advice={advice} brewId={brew.id} />
+        ) : (
+          <p className="text-muted">Wähle den Geschmack, dann bekommst du einen Vorschlag für den nächsten Bezug.</p>
+        )}
         <RatingChoice value={brew.rating} onChange={(rating) => void rateBrew(brew.id, { rating })} />
       </div>
       {brew.notes && <p className="mb-8 break-words whitespace-pre-wrap">{brew.notes}</p>}
@@ -85,7 +91,7 @@ export function BrewDetailPage() {
       <div className="space-y-2">
         <button
           type="button"
-          className={pinned ? buttonStyles.secondary : buttonStyles.primary}
+          className={pinned || advice?.change ? buttonStyles.secondary : buttonStyles.primary}
           onClick={() => void (pinned ? unpinBrew(brew.id) : pinBrew(brew))}
         >
           {pinned ? <PinOff size={20} aria-hidden /> : <Pin size={20} aria-hidden />}

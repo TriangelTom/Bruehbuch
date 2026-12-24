@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 import { type BrewInput, prefill } from '../lib/brew'
+import { type Advice, getAdvice } from '../lib/dialIn'
 import { newId } from '../lib/id'
 import { listBeans } from './beans'
 import { db } from './db'
@@ -11,6 +12,16 @@ export async function getSetup(): Promise<{ settings: Settings; grinder: Grinder
   const grinder = settings && (await db.grinders.get(settings.defaultGrinderId))
   if (!settings || !grinder) throw new Error('Einstellungen fehlen')
   return { settings, grinder }
+}
+
+/** Vorschlag der Einstellhilfe, mit der Mühle des Bezugs und den aktuellen Zielwerten. */
+export async function adviceFor(brew: Brew): Promise<Advice | null> {
+  const { settings, grinder } = await getSetup()
+  return getAdvice(brew, {
+    target: settings.targets[brew.method],
+    grinder: (await db.grinders.get(brew.grinderId)) ?? grinder,
+    kettleTemperatures: settings.kettleTemperatures,
+  })
 }
 
 /** Neue Bezüge bekommen die aktuelle Zeit und Mühle, bearbeitete behalten ihre. */
@@ -142,6 +153,7 @@ export async function getHome() {
   return {
     hasBeans: beans.length > 0,
     best: await withBeans(pinnedBrews),
+    advice: latest ? await adviceFor(latest) : null,
     last: latest ? ((await withBeans([latest]))[0] ?? null) : null,
   }
 }

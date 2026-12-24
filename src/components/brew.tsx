@@ -4,8 +4,10 @@ import type { BrewWithBean } from '../db/brews'
 import type { Brew, Taste } from '../db/types'
 import { formatBrewTime, formatRatio, formatTemperature } from '../lib/brew'
 import { formatMoment } from '../lib/date'
+import { type Advice, formatChange } from '../lib/dialIn'
 import { METHOD_LABELS, TASTE_LABELS } from '../lib/labels'
 import { formatNumber } from '../lib/number'
+import { buttonStyles } from './ui'
 
 const TASTES: Taste[] = ['sour', 'balanced', 'bitter', 'watery']
 
@@ -118,5 +120,30 @@ export function BrewRow({ entry: { brew, bean, pinned } }: { entry: BrewWithBean
         {brew.rating !== null && <Stars value={brew.rating} />}
       </span>
     </Link>
+  )
+}
+
+/** Ein Vorschlag der Einstellhilfe mit Begründung. */
+export function AdviceCard({ advice, brewId }: { advice: Advice; brewId: string }) {
+  return (
+    <section aria-label="Einstellhilfe" className="rounded-2xl border border-line p-5">
+      <h2 className="text-sm text-muted">Nächster Versuch</h2>
+      <p className="mt-1 text-xl font-semibold tracking-tight">{advice.title}</p>
+      {advice.change && <p className="mt-1 text-lg tabular-nums">{formatChange(advice.change)}</p>}
+      <p className="mt-3 text-muted">{advice.reason}</p>
+      {advice.change && (
+        <>
+          <p className="mt-2 text-muted">Alles andere lässt du gleich, dann siehst du, was die Änderung bringt.</p>
+          <Link to={`/bezug/neu?von=${brewId}&tipp=1`} className={`${buttonStyles.primary} mt-5`}>
+            Mit Vorschlag starten
+          </Link>
+        </>
+      )}
+      {advice.kind === 'missing-time' && (
+        <Link to={`/bezug/${brewId}/bearbeiten`} className={`${buttonStyles.secondary} mt-5`}>
+          Zeit nachtragen
+        </Link>
+      )}
+    </section>
   )
 }
