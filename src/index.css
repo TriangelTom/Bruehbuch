@@ -10,6 +10,7 @@
   --muted: #5c6962;
   --accent: #1d5c47;
   --on-accent: #ffffff;
+  --danger: #b3261e;
   color-scheme: light;
 }
 
@@ -21,6 +22,7 @@
   --muted: #9daaa3;
   --accent: #7fcaab;
   --on-accent: #0d2219;
+  --danger: #ff9d94;
   color-scheme: dark;
 }
 
@@ -32,6 +34,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
 }
 
 @layer base {

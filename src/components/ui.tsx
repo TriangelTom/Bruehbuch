@@ -1,5 +1,6 @@
-import { Minus, Plus } from 'lucide-react'
+import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
+import { Link } from 'react-router'
 import { addStep, clamp, formatNumber, parseNumber } from '../lib/number'
 
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
@@ -8,6 +9,57 @@ export function PageHeader({ title, action }: { title: string; action?: ReactNod
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {action}
     </header>
+  )
+}
+
+/** Kopfzeile für Unterseiten mit Zurück-Pfeil. */
+export function BackHeader({ to, title, action }: { to: string; title: string; action?: ReactNode }) {
+  return (
+    <header className="mb-8 flex min-h-12 items-center gap-1">
+      <Link
+        to={to}
+        aria-label="Zurück"
+        className="-ml-3 grid size-12 shrink-0 place-items-center rounded-full active:bg-surface"
+      >
+        <ChevronLeft size={26} aria-hidden />
+      </Link>
+      <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight">{title}</h1>
+      {action}
+    </header>
+  )
+}
+
+export const buttonStyles = {
+  primary:
+    'flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 font-medium text-on-accent active:opacity-80 disabled:opacity-40',
+  secondary:
+    'flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-surface px-5 font-medium active:bg-line disabled:opacity-40',
+  danger:
+    'flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-medium text-danger active:bg-surface',
+}
+
+/** Löschen erst nach einer zweiten, bewussten Bestätigung. */
+export function ConfirmDelete({ label, question, onConfirm }: { label: string; question: string; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return (
+      <button type="button" className={buttonStyles.danger} onClick={() => setAsking(true)}>
+        {label}
+      </button>
+    )
+  }
+  return (
+    <div role="group" aria-label={label} className="rounded-xl border border-line p-4">
+      <p className="mb-4 text-center">{question}</p>
+      <div className="flex gap-2">
+        <button type="button" autoFocus className={buttonStyles.secondary} onClick={() => setAsking(false)}>
+          Abbrechen
+        </button>
+        <button type="button" className={buttonStyles.danger} onClick={onConfirm}>
+          Löschen
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -97,26 +149,73 @@ export function NumberField({ label, value, onChange, unit, step = 1, min = 0, m
   )
 }
 
-export function TextField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+interface TextInputProps {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  onBlur?: () => void
+  type?: 'text' | 'date'
+  inputMode?: 'text' | 'decimal'
+  multiline?: boolean
+  max?: string
+  error?: string
+}
+
+/** Textfeld, das jede Eingabe sofort weitergibt. Für Formulare mit Speichern-Knopf. */
+export function TextInput({ label, value, onChange, multiline, error, type = 'text', ...rest }: TextInputProps) {
   const id = useId()
-  const [draft, setDraft] = useState<string | null>(null)
+  const shared = {
+    id,
+    value,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': error ? `${id}-error` : undefined,
+    ...rest,
+  }
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block">
         {label}
       </label>
-      <input
-        id={id}
-        className="h-13 w-full rounded-xl bg-surface px-4 text-base"
-        value={draft ?? value}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => {
-          if (draft !== null) onChange(draft.trim())
-          setDraft(null)
-        }}
-        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-      />
+      {multiline ? (
+        <textarea
+          {...shared}
+          rows={4}
+          className="block w-full rounded-xl bg-surface px-4 py-3 text-base"
+          onChange={(event) => onChange(event.target.value)}
+        />
+      ) : (
+        <input
+          {...shared}
+          type={type}
+          autoComplete="off"
+          enterKeyHint="done"
+          className="block h-13 w-full min-w-0 appearance-none rounded-xl bg-surface px-4 text-left text-base"
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+        />
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-danger">
+          {error}
+        </p>
+      )}
     </div>
+  )
+}
+
+/** Textfeld, das beim Verlassen speichert. Für Einstellungen ohne Speichern-Knopf. */
+export function TextField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <TextInput
+      label={label}
+      value={draft ?? value}
+      onChange={setDraft}
+      onBlur={() => {
+        if (draft !== null) onChange(draft.trim())
+        setDraft(null)
+      }}
+    />
   )
 }
 
@@ -137,7 +236,7 @@ export function Choice<T extends string>({ label, value, options, onChange }: Ch
         {options.map((option) => (
           <label
             key={option.value}
-            className="grid h-12 flex-1 place-items-center rounded-lg text-center text-muted has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="grid h-12 flex-1 place-items-center rounded-lg text-center text-[0.9375rem] text-muted has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"

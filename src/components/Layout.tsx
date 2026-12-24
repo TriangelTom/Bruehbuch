@@ -2,16 +2,34 @@ import { Bean, BookOpen, History, House, type LucideIcon, Plus } from 'lucide-re
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 
-export function Layout() {
+function useScrollToTop() {
   const { pathname } = useLocation()
   // Klammern sind wichtig: scrollTo liefert in neuen Browsern ein Promise, das React nicht als Rückgabe verträgt.
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+}
 
+const frame = 'mx-auto max-w-lg pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]'
+const content = 'px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)]'
+
+/** Rahmen für Formulare: ohne Navigation, damit unten Platz für den Speichern-Knopf ist. */
+export function FormLayout() {
+  useScrollToTop()
   return (
-    <div className="mx-auto max-w-lg pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-      <main className="px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)]">
+    <div className={frame}>
+      <main className={content}>
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+
+export function Layout() {
+  useScrollToTop()
+  return (
+    <div className={frame}>
+      <main className={content}>
         <Outlet />
       </main>
 

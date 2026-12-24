@@ -1,7 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft } from 'lucide-react'
-import { Link } from 'react-router'
-import { Choice, NumberField, Section, TextField } from '../components/ui'
+import { BackHeader, Choice, NumberField, Section, TextField } from '../components/ui'
 import { db } from '../db/db'
 import { SETTINGS_ID } from '../db/defaults'
 import type { Grinder, Method, MethodTarget, Settings } from '../db/types'
@@ -17,12 +15,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <header className="mb-8 flex min-h-12 items-center gap-1">
-        <Link to="/" aria-label="Zurück" className="-ml-3 grid size-12 place-items-center rounded-full active:bg-surface">
-          <ChevronLeft size={26} aria-hidden />
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Einstellungen</h1>
-      </header>
+      <BackHeader to="/" title="Einstellungen" />
 
       <Section title="Darstellung">
         <Choice
