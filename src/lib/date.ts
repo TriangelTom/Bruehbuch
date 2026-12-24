@@ -28,3 +28,13 @@ export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-')
   return `${Number(day)}.${Number(month)}.${year}`
 }
+
+/** Zeitpunkt für Listen: „Heute, 14:32", „Gestern, 8:05" oder „3.12.2026, 8:05". */
+export function formatMoment(timestamp: number, now = new Date()): string {
+  const date = new Date(timestamp)
+  const iso = todayIso(date)
+  const days = daysSince(iso, now)
+  const time = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+  const day = days === 0 ? 'Heute' : days === 1 ? 'Gestern' : formatDate(iso)
+  return `${day}, ${time}`
+}

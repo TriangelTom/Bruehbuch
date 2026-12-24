@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, ArchiveRestore, Pencil } from 'lucide-react'
+import { Archive, ArchiveRestore, History, Pencil, Plus } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePhoto } from '../components/BeanPhoto'
 import { BackHeader, buttonStyles, ConfirmDelete, EmptyState } from '../components/ui'
@@ -67,6 +67,16 @@ export function BeanDetailPage() {
       {bean.notes && <p className="mb-8 break-words whitespace-pre-wrap">{bean.notes}</p>}
 
       <div className="space-y-2">
+        {!bean.archivedAt && (
+          <Link to={`/bezug/neu?bohne=${bean.id}`} className={buttonStyles.primary}>
+            <Plus size={20} aria-hidden />
+            Neuer Bezug
+          </Link>
+        )}
+        <Link to={`/verlauf?bohne=${bean.id}`} className={buttonStyles.secondary}>
+          <History size={20} aria-hidden />
+          Bezüge ansehen
+        </Link>
         <button
           type="button"
           className={buttonStyles.secondary}

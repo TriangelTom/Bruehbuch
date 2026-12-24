@@ -1,7 +1,24 @@
-import type { RoastLevel } from '../db/types'
+import type { Method, RoastLevel, Taste } from '../db/types'
 
 export const ROAST_LABELS: Record<RoastLevel, string> = {
   light: 'Hell',
   medium: 'Mittel',
   dark: 'Dunkel',
+}
+
+export const METHOD_LABELS: Record<Method, string> = {
+  espresso: 'Espresso',
+  pourover: 'Pour Over',
+}
+
+export const METHOD_OPTIONS = [
+  { value: 'espresso' as const, label: METHOD_LABELS.espresso },
+  { value: 'pourover' as const, label: METHOD_LABELS.pourover },
+]
+
+export const TASTE_LABELS: Record<Taste, string> = {
+  sour: 'Sauer',
+  balanced: 'Ausgewogen',
+  bitter: 'Bitter',
+  watery: 'Wässrig',
 }

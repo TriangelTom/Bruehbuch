@@ -1,8 +1,14 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Settings } from 'lucide-react'
 import { Link } from 'react-router'
-import { EmptyState, PageHeader } from '../components/ui'
+import { BrewRow, SetupValues } from '../components/brew'
+import { buttonStyles, EmptyState, PageHeader } from '../components/ui'
+import { type BrewWithBean, getHome } from '../db/brews'
+import { roastAge } from '../lib/date'
+import { METHOD_LABELS } from '../lib/labels'
 
 export function HomePage() {
+  const home = useLiveQuery(getHome)
   return (
     <>
       <PageHeader
@@ -17,9 +23,66 @@ export function HomePage() {
           </Link>
         }
       />
-      <EmptyState title="Noch kein bestes Setup">
-        Hier stehen später deine aktuelle Bohne, dein bestes Setup und dein letzter Bezug.
-      </EmptyState>
+      {home && <HomeContent {...home} />}
     </>
+  )
+}
+
+function HomeContent({ hasBeans, best, last }: Awaited<ReturnType<typeof getHome>>) {
+  if (!hasBeans && !last) {
+    return (
+      <>
+        <EmptyState title="Willkommen">Leg zuerst deine Bohne an. Danach erfasst du Bezüge in wenigen Sekunden.</EmptyState>
+        <Link to="/bohnen/neu" className={buttonStyles.primary}>
+          Erste Bohne anlegen
+        </Link>
+      </>
+    )
+  }
+  return (
+    <>
+      <section className="mb-10">
+        <h2 className="mb-3 text-lg font-semibold">Bestes Setup</h2>
+        {best.length > 0 ? (
+          <ul className="space-y-3">
+            {best.map((entry) => (
+              <BestSetup key={entry.brew.id} entry={entry} />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">
+            {last
+              ? 'Öffne einen Bezug, der dir geschmeckt hat, und tippe auf „Als bestes Setup anpinnen“.'
+              : 'Sobald ein Bezug richtig gut war, kannst du ihn hier anpinnen.'}
+          </p>
+        )}
+      </section>
+      {last && (
+        <section>
+          <h2 className="mb-1 text-lg font-semibold">Letzter Bezug</h2>
+          <div className="-mx-3">
+            <BrewRow entry={last} />
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
+function BestSetup({ entry: { brew, bean } }: { entry: BrewWithBean }) {
+  return (
+    <li className="rounded-2xl border border-line p-5">
+      <Link to={`/verlauf/${brew.id}`} className="mb-4 block">
+        <span className="block truncate text-lg font-medium">{bean.name}</span>
+        <span className="block text-sm text-muted">
+          {METHOD_LABELS[brew.method]}
+          {bean.roastDate && ` · ${roastAge(bean.roastDate)}`}
+        </span>
+      </Link>
+      <SetupValues brew={brew} />
+      <Link to={`/bezug/neu?von=${brew.id}`} className={`${buttonStyles.secondary} mt-5`}>
+        Nochmal so
+      </Link>
+    </li>
   )
 }

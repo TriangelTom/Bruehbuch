@@ -1,7 +1,7 @@
-import { ChevronLeft, Minus, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Minus, Plus } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
 import { Link } from 'react-router'
-import { addStep, clamp, formatNumber, parseNumber } from '../lib/number'
+import { addStep, clamp, formatNumber, formatSeconds, parseNumber, parseTime } from '../lib/number'
 
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
@@ -84,23 +84,38 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
 
 interface NumberFieldProps {
   label: string
-  value: number
+  value: number | null
   onChange: (value: number) => void
   unit?: string
   step?: number
   min?: number
   max?: number
+  /** Kleiner Zusatz unter der Beschriftung. */
+  hint?: string
+  /** Ausgangswert für Plus und Minus, solange das Feld leer ist. */
+  fallback?: number
+  /** Zeigt und liest den Wert als Minuten:Sekunden. */
+  asTime?: boolean
 }
 
 /** Zahl mit großen Plus- und Minus-Tasten, lässt sich auch direkt eintippen. */
-export function NumberField({ label, value, onChange, unit, step = 1, min = 0, max = 9999 }: NumberFieldProps) {
+export function NumberField(props: NumberFieldProps) {
+  const { label, value, onChange, unit, step = 1, min = 0, max = 9999, hint, fallback = min, asTime } = props
   const id = useId()
   // Solange getippt wird, bleibt der Text wie eingegeben. Gespeichert wird beim Verlassen des Felds.
   const [draft, setDraft] = useState<string | null>(null)
+  const parse = asTime ? parseTime : parseNumber
+  const format = asTime ? formatSeconds : formatNumber
+  const typed = draft === null ? null : parse(draft)
 
   function commit() {
-    const parsed = draft === null ? null : parseNumber(draft)
-    if (parsed !== null) onChange(clamp(parsed, min, max))
+    if (typed !== null) onChange(clamp(typed, min, max))
+    setDraft(null)
+  }
+
+  function change(by: number) {
+    const base = typed ?? value
+    onChange(clamp(base === null ? fallback : addStep(base, by), min, max))
     setDraft(null)
   }
 
@@ -110,24 +125,26 @@ export function NumberField({ label, value, onChange, unit, step = 1, min = 0, m
     <div className="flex items-center justify-between gap-3">
       <label htmlFor={id} className="min-w-0">
         {label}
+        {hint && <span className="block text-sm text-muted">{hint}</span>}
       </label>
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
           className={button}
           aria-label={`${label} verringern`}
-          disabled={value <= min}
-          onClick={() => onChange(clamp(addStep(value, -step), min, max))}
+          disabled={value !== null && value <= min}
+          onClick={() => change(-step)}
         >
           <Minus size={20} aria-hidden />
         </button>
         <div className="flex w-20 items-baseline justify-center gap-1">
           <input
             id={id}
-            className="w-11 rounded-md bg-transparent py-2 text-center text-xl font-medium tabular-nums"
+            className={`${unit ? 'w-13' : 'w-18'} rounded-md bg-transparent py-2 text-center text-xl font-medium tabular-nums placeholder:text-muted`}
             inputMode="decimal"
             autoComplete="off"
-            value={draft ?? formatNumber(value)}
+            placeholder="–"
+            value={draft ?? (value === null ? '' : format(value))}
             onFocus={(event) => event.target.select()}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={commit}
@@ -139,8 +156,8 @@ export function NumberField({ label, value, onChange, unit, step = 1, min = 0, m
           type="button"
           className={button}
           aria-label={`${label} erhöhen`}
-          disabled={value >= max}
-          onClick={() => onChange(clamp(addStep(value, step), min, max))}
+          disabled={value !== null && value >= max}
+          onClick={() => change(step)}
         >
           <Plus size={20} aria-hidden />
         </button>
@@ -224,14 +241,16 @@ interface ChoiceProps<T extends string> {
   value: T
   options: { value: T; label: string }[]
   onChange: (value: T) => void
+  /** Beschriftung nur für Vorlesefunktionen, wenn sich die Auswahl selbst erklärt. */
+  hideLabel?: boolean
 }
 
 /** Auswahl aus wenigen Möglichkeiten, alle direkt sichtbar. */
-export function Choice<T extends string>({ label, value, options, onChange }: ChoiceProps<T>) {
+export function Choice<T extends string>({ label, value, options, onChange, hideLabel }: ChoiceProps<T>) {
   const name = useId()
   return (
     <fieldset>
-      <legend className="mb-1.5">{label}</legend>
+      <legend className={hideLabel ? 'sr-only' : 'mb-1.5'}>{label}</legend>
       <div className="flex gap-1 rounded-xl bg-surface p-1">
         {options.map((option) => (
           <label
@@ -252,3 +271,58 @@ export function Choice<T extends string>({ label, value, options, onChange }: Ch
     </fieldset>
   )
 }
+
+interface SelectFieldProps {
+  label: string
+  value: string
+  options: { value: string; label: string }[]
+  onChange: (value: string) => void
+  hideLabel?: boolean
+}
+
+/** Öffnet am iPhone das gewohnte Auswahlrad. */
+export function SelectField({ label, value, options, onChange, hideLabel }: SelectFieldProps) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'mb-1.5 block'}>
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="block h-13 w-full appearance-none truncate rounded-xl bg-surface pr-11 pl-4 text-base font-medium"
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={20} aria-hidden className="pointer-events-none absolute top-4 right-4 text-muted" />
+      </div>
+    </div>
+  )
+}
+
+/** Fester Speichern-Knopf am unteren Rand. */
+export function SaveBar({ saving, error }: { saving: boolean; error: string }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-lg px-5 py-3">
+        {error && (
+          <p role="alert" className="mb-2 text-sm text-danger">
+            {error}
+          </p>
+        )}
+        <button type="submit" className={buttonStyles.primary} disabled={saving}>
+          {saving ? 'Speichert …' : 'Speichern'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export const SAVE_ERROR = 'Speichern hat nicht geklappt. Vielleicht ist der Speicher auf dem Handy voll.'

@@ -108,7 +108,8 @@ function TargetSection(props: { settings: Settings; method: Method; title: strin
       />
       <NumberField
         label="Zeit mindestens"
-        unit="s"
+        unit={isEspresso ? 's' : undefined}
+        asTime={!isEspresso}
         step={isEspresso ? 1 : 5}
         max={target.maxSeconds}
         value={target.minSeconds}
@@ -116,7 +117,8 @@ function TargetSection(props: { settings: Settings; method: Method; title: strin
       />
       <NumberField
         label="Zeit höchstens"
-        unit="s"
+        unit={isEspresso ? 's' : undefined}
+        asTime={!isEspresso}
         step={isEspresso ? 1 : 5}
         min={target.minSeconds}
         value={target.maxSeconds}

@@ -3,7 +3,7 @@ import { Camera, X } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useBlobUrl, usePhoto } from '../components/BeanPhoto'
-import { BackHeader, buttonStyles, Choice, EmptyState, TextInput } from '../components/ui'
+import { BackHeader, buttonStyles, Choice, EmptyState, SAVE_ERROR, SaveBar, TextInput } from '../components/ui'
 import { getBean, type PhotoChange, saveBean } from '../db/beans'
 import type { Bean, RoastLevel } from '../db/types'
 import { todayIso } from '../lib/date'
@@ -67,7 +67,7 @@ function BeanForm({ bean }: { bean: Bean | null }) {
       )
       navigate(`/bohnen/${id}`, { replace: true })
     } catch {
-      setSaveError('Speichern hat nicht geklappt. Vielleicht ist der Speicher auf dem Handy voll.')
+      setSaveError(SAVE_ERROR)
       setSaving(false)
     }
   }
@@ -102,18 +102,7 @@ function BeanForm({ bean }: { bean: Bean | null }) {
         <TextInput label="Notizen" multiline value={notes} onChange={setNotes} />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto max-w-lg px-5 py-3">
-          {saveError && (
-            <p role="alert" className="mb-2 text-sm text-danger">
-              {saveError}
-            </p>
-          )}
-          <button type="submit" className={buttonStyles.primary} disabled={saving}>
-            {saving ? 'Speichert …' : 'Speichern'}
-          </button>
-        </div>
-      </div>
+      <SaveBar saving={saving} error={saveError} />
     </form>
   )
 }
