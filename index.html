@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Bohnen, Bezüge und Rezepte festhalten und guten Kaffee wiederholen." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Brühbuch</title>
+    <script>
+      // Vor dem ersten Zeichnen setzen, damit im Dunkelmodus nichts weiß aufblitzt.
+      try {
+        var t = localStorage.getItem('theme')
+        var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
