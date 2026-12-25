@@ -6,6 +6,8 @@ import './index.css'
 import { initTheme } from './lib/theme'
 
 initTheme()
+// Bittet den Browser, die Daten nicht von selbst aufzuräumen.
+void navigator.storage?.persist?.()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

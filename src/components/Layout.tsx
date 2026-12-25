@@ -1,6 +1,7 @@
 import { Bean, BookOpen, History, House, type LucideIcon, Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { UpdateBanner } from './UpdateBanner'
 
 function useScrollToTop() {
   const { pathname } = useLocation()
@@ -30,6 +31,7 @@ export function Layout() {
   return (
     <div className={frame}>
       <main className={content}>
+        <UpdateBanner />
         <Outlet />
       </main>
 

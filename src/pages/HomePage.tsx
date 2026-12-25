@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 import { BrewRow, SetupValues } from '../components/brew'
+import { InstallHint } from '../components/InstallHint'
 import { buttonStyles, EmptyState, PageHeader } from '../components/ui'
 import { type BrewWithBean, getHome } from '../db/brews'
 import { roastAge } from '../lib/date'
@@ -24,6 +25,7 @@ export function HomePage() {
           </Link>
         }
       />
+      <InstallHint />
       {home && <HomeContent {...home} />}
     </>
   )

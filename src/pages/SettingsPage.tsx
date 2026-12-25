@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { BackupSection } from '../components/BackupSection'
 import { BackHeader, Choice, NumberField, Section, TextField } from '../components/ui'
 import { db } from '../db/db'
 import { SETTINGS_ID } from '../db/defaults'
@@ -29,6 +30,8 @@ export function SettingsPage() {
           ]}
         />
       </Section>
+
+      <BackupSection />
 
       {data && (
         <>
