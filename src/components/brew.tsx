@@ -116,6 +116,7 @@ export function BrewRow({ entry: { brew, bean, pinned } }: { entry: BrewWithBean
       <span className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
         <span>{formatMoment(brew.brewedAt)}</span>
         <span>{METHOD_LABELS[brew.method]}</span>
+        {brew.person && <span>{brew.person}</span>}
         {brew.taste && <span>{TASTE_LABELS[brew.taste]}</span>}
         {brew.rating !== null && <Stars value={brew.rating} />}
       </span>

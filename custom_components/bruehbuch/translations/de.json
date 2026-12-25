@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brühbuch einrichten",
+        "description": "Trage diesen Schlüssel in der Brühbuch-App unter Einstellungen, Abgleich ein:\n\n`{key}`\n\nDu findest ihn später jederzeit über „Konfigurieren“ wieder. Er öffnet nur die Kaffeedaten, nicht dein Home Assistant."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Schlüssel für die App",
+        "description": "`{key}`",
+        "data": { "renew": "Neuen Schlüssel erzeugen" },
+        "data_description": { "renew": "Sperrt alle verbundenen Handys, bis dort der neue Schlüssel eingetragen ist." }
+      },
+      "done": {
+        "title": "Neuer Schlüssel",
+        "description": "Trage diesen Schlüssel auf allen Handys ein:\n\n`{key}`"
+      }
+    }
+  }
+}

@@ -51,7 +51,7 @@ export function BrewDetailPage() {
         }
       />
       <p className="-mt-6 mb-6 text-muted">
-        {METHOD_LABELS[brew.method]} · {formatMoment(brew.brewedAt)}
+        {[METHOD_LABELS[brew.method], formatMoment(brew.brewedAt), brew.person].filter(Boolean).join(' · ')}
       </p>
 
       <div className="mb-8">

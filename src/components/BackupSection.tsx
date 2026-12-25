@@ -1,8 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Share, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import {
   type Backup, BackupError, countBackup, createBackup, type ImportResult, mergeBackup, parseBackup, replaceWithBackup,
 } from '../db/backup'
+import { db } from '../db/db'
 import { formatMoment, todayIso } from '../lib/date'
 import { buttonStyles, Section } from './ui'
 
@@ -21,13 +23,18 @@ function describe(backup: Backup): string {
 }
 
 export function BackupSection() {
+  const connected = useLiveQuery(async () => Boolean(await db.sync.get('state')))
   return (
     <Section
       title="Backup"
-      hint="Deine Daten liegen nur auf diesem Handy. Sichere sie ab und zu, am besten in iCloud Drive."
+      hint={
+        connected
+          ? 'Eine zusätzliche Sicherung, falls beim Abgleich einmal etwas Falsches gelöscht wird.'
+          : 'Deine Daten liegen nur auf diesem Handy. Sichere sie ab und zu, am besten in iCloud Drive.'
+      }
     >
       <ExportPart />
-      <ImportPart />
+      <ImportPart connected={Boolean(connected)} />
     </Section>
   )
 }
@@ -120,7 +127,7 @@ function ExportPart() {
   )
 }
 
-function ImportPart() {
+function ImportPart({ connected }: { connected: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [backup, setBackup] = useState<Backup | null>(null)
   const [confirmReplace, setConfirmReplace] = useState(false)
@@ -223,9 +230,14 @@ function ImportPart() {
               <p className="pb-2 text-sm text-muted">
                 Behält alles auf diesem Handy und ergänzt, was im Backup neu oder neuer ist.
               </p>
-              <button type="button" className={buttonStyles.secondary} onClick={() => setConfirmReplace(true)}>
-                Alles ersetzen …
-              </button>
+              {/* Beim nächsten Abgleich käme sonst alles Ersetzte wieder zurück. */}
+              {connected ? (
+                <p className="pb-2 text-sm text-muted">„Alles ersetzen“ geht nur, wenn der Abgleich beendet ist.</p>
+              ) : (
+                <button type="button" className={buttonStyles.secondary} onClick={() => setConfirmReplace(true)}>
+                  Alles ersetzen …
+                </button>
+              )}
               <button type="button" className={buttonStyles.secondary} onClick={reset}>
                 Abbrechen
               </button>

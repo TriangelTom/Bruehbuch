@@ -24,8 +24,8 @@ export async function adviceFor(brew: Brew): Promise<Advice | null> {
   })
 }
 
-/** Neue Bezüge bekommen die aktuelle Zeit und Mühle, bearbeitete behalten ihre. */
-export async function saveBrew(id: string | null, input: BrewInput): Promise<string> {
+/** Neue Bezüge bekommen aktuelle Zeit, Mühle und Person, bearbeitete behalten ihre. */
+export async function saveBrew(id: string | null, input: BrewInput, person: string | null = null): Promise<string> {
   const { grinder } = await getSetup()
   return db.transaction('rw', db.brews, db.pins, async () => {
     const now = Date.now()
@@ -39,6 +39,7 @@ export async function saveBrew(id: string | null, input: BrewInput): Promise<str
       createdAt: existing?.createdAt ?? now,
       brewedAt: existing?.brewedAt ?? now,
       grinderId: existing?.grinderId ?? grinder.id,
+      person: existing ? existing.person : person,
       deletedAt: null,
       ...input,
       pours: [...input.pours].sort((a, b) => a.atSeconds - b.atSeconds),

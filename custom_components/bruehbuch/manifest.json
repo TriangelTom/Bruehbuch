@@ -1,0 +1,14 @@
+{
+  "domain": "bruehbuch",
+  "name": "Brühbuch",
+  "codeowners": ["@TriangelTom"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/TriangelTom/Bruehbuch",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/TriangelTom/Bruehbuch/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

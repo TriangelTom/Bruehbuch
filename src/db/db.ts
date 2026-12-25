@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { defaultGrinder, defaultSettings } from './defaults'
 import { starterRecipes } from './starterRecipes'
-import type { Bean, Brew, Grinder, Photo, Pin, Recipe, Settings } from './types'
+import type { Bean, Brew, Grinder, Photo, Pin, Recipe, Settings, SyncState } from './types'
 
 export class BrewDatabase extends Dexie {
   beans!: EntityTable<Bean, 'id'>
@@ -11,6 +11,7 @@ export class BrewDatabase extends Dexie {
   pins!: EntityTable<Pin, 'id'>
   recipes!: EntityTable<Recipe, 'id'>
   settings!: EntityTable<Settings, 'id'>
+  sync!: EntityTable<SyncState, 'id'>
 
   constructor(name = 'bruehbuch') {
     super(name)
@@ -26,6 +27,17 @@ export class BrewDatabase extends Dexie {
     })
     // Handys, auf denen die App schon lief, bekommen die Startrezepte nachträglich dazu.
     this.version(2).upgrade((transaction) => transaction.table('recipes').bulkPut(starterRecipes()))
+
+    // Für den Abgleich: Änderungen finden, ohne jedes Mal alle Fotos zu laden.
+    this.version(3).stores({
+      beans: 'id, updatedAt',
+      photos: 'id, updatedAt',
+      grinders: 'id, updatedAt',
+      brews: 'id, brewedAt, updatedAt, [beanId+method+brewedAt]',
+      pins: 'id, beanId, updatedAt',
+      recipes: 'id, method, updatedAt',
+      sync: 'id',
+    })
 
     // Läuft genau einmal, wenn die Datenbank auf einem Gerät neu entsteht.
     this.on('populate', () => {

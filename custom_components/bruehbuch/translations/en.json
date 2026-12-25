@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Brühbuch",
+        "description": "Enter this key in the Brühbuch app under Einstellungen, Abgleich:\n\n`{key}`\n\nYou can look it up later via “Configure”. It only unlocks the coffee data, not your Home Assistant."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Key for the app",
+        "description": "`{key}`",
+        "data": { "renew": "Create a new key" },
+        "data_description": { "renew": "Locks out all connected phones until the new key is entered there." }
+      },
+      "done": {
+        "title": "New key",
+        "description": "Enter this key on all phones:\n\n`{key}`"
+      }
+    }
+  }
+}

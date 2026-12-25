@@ -12,6 +12,7 @@ import { type BrewInput, formatRatio, prefill } from '../lib/brew'
 import type { Change } from '../lib/dialIn'
 import { METHOD_OPTIONS } from '../lib/labels'
 import { formatNumber, formatSeconds } from '../lib/number'
+import { getPerson } from '../lib/person'
 import { useStopwatch } from '../lib/stopwatch'
 
 interface FormData {
@@ -163,7 +164,7 @@ function BrewForm({ brewId, initial, tip: initialTip, beans, settings, grinder }
     setSaving(true)
     setSaveError('')
     try {
-      const id = await saveBrew(brewId, latest.current)
+      const id = await saveBrew(brewId, latest.current, getPerson())
       navigate(`/verlauf/${id}`, { replace: true })
     } catch {
       setSaveError(SAVE_ERROR)

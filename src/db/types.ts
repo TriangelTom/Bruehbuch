@@ -65,6 +65,8 @@ export interface Brew extends BaseRecord {
   rating: number | null
   taste: Taste | null
   notes: string
+  /** Wer den Bezug gemacht hat. Fehlt bei Bezügen aus Version 1. */
+  person?: string | null
 }
 
 /** Bestes Setup. Die ID ist `bohne:methode`, dadurch gibt es immer nur eines. */
@@ -104,4 +106,18 @@ export interface Settings extends BaseRecord {
   targets: Record<Method, MethodTarget>
   machine: { name: string; temperatureLevels: number }
   kettleTemperatures: number[]
+}
+
+/** Stand des Abgleichs mit Home Assistant. Bleibt auf diesem Gerät und kommt nicht ins Backup. */
+export interface SyncState {
+  id: 'state'
+  url: string
+  key: string
+  /** Kennung des Speichers in Home Assistant. */
+  instance: string | null
+  /** Bis zu dieser laufenden Nummer kennt das Gerät alles. */
+  rev: number
+  /** Zuletzt abgeglichene Fassung je Eintrag: „tabelle:id" → updatedAt. */
+  synced: Record<string, number>
+  lastSuccess: number | null
 }
