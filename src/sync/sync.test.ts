@@ -105,6 +105,19 @@ describe('Abgleich zweier Handys', () => {
     expect([await names(his), await names(hers)]).toEqual([['Wieder neuer'], ['Wieder neuer']])
   })
 
+  it('überträgt Sirups, auch wenn ein Handy sie mit der alten Version übersprungen hatte', async () => {
+    const syrup = { ...(await his.recipes.get('starter-vanilla-syrup'))!, id: 'meiner', name: 'Meiner', updatedAt: 7 }
+    await his.recipes.add(syrup)
+    await both()
+    expect(await hers.recipes.get('meiner')).toEqual(syrup)
+
+    // So sieht es nach dem Update aus: Eintrag fehlt, Zähler steht wieder auf null.
+    await hers.recipes.delete('meiner')
+    await hers.sync.update('state', { rev: 0 })
+    await syncNow(hers, send)
+    expect(await hers.recipes.get('meiner')).toEqual(syrup)
+  })
+
   it('überträgt Löschungen', async () => {
     await his.beans.add(bean('1', 'Weg'))
     await both()

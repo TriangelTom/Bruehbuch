@@ -1,6 +1,6 @@
 # Brühbuch
 
-Bohnen, Bezüge und Rezepte festhalten und guten Kaffee wiederholen.
+Bohnen, Bezüge und Rezepte (auch für Sirups) festhalten und guten Kaffee wiederholen.
 Installierbare Web-App fürs Handy, auch offline nutzbar. Alle Daten bleiben auf dem Gerät,
 auf Wunsch gleicht die App sie über das eigene Home Assistant mit anderen Handys ab.
 

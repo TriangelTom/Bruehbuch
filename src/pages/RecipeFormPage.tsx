@@ -9,7 +9,7 @@ import { db } from '../db/db'
 import { getRecipe, saveRecipe } from '../db/recipes'
 import type { RecipeStep } from '../db/types'
 import { newId } from '../lib/id'
-import { METHOD_OPTIONS } from '../lib/labels'
+import { RECIPE_KIND_OPTIONS } from '../lib/labels'
 import { recipeFromBrew, type RecipeInput } from '../lib/recipe'
 
 const EMPTY: RecipeInput = {
@@ -21,27 +21,29 @@ const EMPTY: RecipeInput = {
   sourceBrewId: null,
 }
 
-async function loadInitial(id: string | undefined, brewId: string | null): Promise<RecipeInput | 'not-found'> {
+async function loadInitial(id: string | undefined, brewId: string | null, kind: string | null): Promise<RecipeInput | 'not-found'> {
   if (id) return (await getRecipe(id)) ?? 'not-found'
+  const method = RECIPE_KIND_OPTIONS.find((option) => option.value === kind)?.value ?? EMPTY.method
   const brew = brewId ? await getBrew(brewId) : null
   const bean = brew && (await db.beans.get(brew.beanId))
-  return bean ? recipeFromBrew(brew, bean, await db.grinders.get(brew.grinderId)) : EMPTY
+  return bean ? recipeFromBrew(brew, bean, await db.grinders.get(brew.grinderId)) : { ...EMPTY, method }
 }
 
 export function RecipeFormPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const brewId = params.get('bezug')
+  const kind = params.get('methode')
   const [initial, setInitial] = useState<RecipeInput | 'not-found' | null>(null)
 
   useEffect(() => {
     let active = true
     setInitial(null)
-    void loadInitial(id, brewId).then((result) => active && setInitial(result))
+    void loadInitial(id, brewId, kind).then((result) => active && setInitial(result))
     return () => {
       active = false
     }
-  }, [id, brewId])
+  }, [id, brewId, kind])
 
   if (initial === null) return null
   if (initial === 'not-found') {
@@ -121,7 +123,7 @@ function RecipeForm({ id, initial, back }: { id: string | null; initial: RecipeI
       <BackHeader to={back} title={id ? 'Rezept bearbeiten' : 'Neues Rezept'} />
       <div className="space-y-6">
         <TextInput label="Name" value={name} onChange={setName} error={tried ? nameError : ''} />
-        <Choice label="Methode" value={method} onChange={setMethod} options={METHOD_OPTIONS} />
+        <Choice label="Art" value={method} onChange={setMethod} options={RECIPE_KIND_OPTIONS} />
         <TextInput label="Kurzbeschreibung" value={description} onChange={setDescription} />
         <TextInput label="Zutaten, eine pro Zeile" multiline value={ingredients} onChange={setIngredients} />
 
@@ -167,8 +169,9 @@ function RecipeForm({ id, initial, back }: { id: string | null; initial: RecipeI
                   label="Timer"
                   hint={step.timerSeconds ? undefined : 'ohne'}
                   asTime
-                  step={5}
-                  fallback={30}
+                  // Sirup köchelt minutenlang, beim Kaffee geht es um Sekunden.
+                  step={method === 'syrup' ? 60 : 5}
+                  fallback={method === 'syrup' ? 300 : 30}
                   value={step.timerSeconds || null}
                   onChange={(seconds) => changeStep(step.key, { timerSeconds: seconds || null })}
                 />

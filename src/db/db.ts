@@ -39,6 +39,13 @@ export class BrewDatabase extends Dexie {
       sync: 'id',
     })
 
+    // Sirup-Rezepte nachreichen. Die vorige Version hat Sirups vom anderen Handy übersprungen,
+    // deshalb fragt der Abgleich danach einmal nach allem.
+    this.version(4).upgrade(async (transaction) => {
+      await transaction.table('recipes').bulkPut(starterRecipes().filter((recipe) => recipe.method === 'syrup'))
+      await transaction.table('sync').toCollection().modify({ rev: 0 })
+    })
+
     // Läuft genau einmal, wenn die Datenbank auf einem Gerät neu entsteht.
     this.on('populate', () => {
       void this.grinders.add(defaultGrinder())

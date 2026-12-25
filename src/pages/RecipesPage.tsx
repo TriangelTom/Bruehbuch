@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Choice, EmptyState, PageHeader } from '../components/ui'
 import { listRecipes } from '../db/recipes'
-import { METHOD_LABELS, METHOD_OPTIONS } from '../lib/labels'
+import { RECIPE_KIND_LABELS, RECIPE_KIND_OPTIONS } from '../lib/labels'
 import { matchesSearch } from '../lib/recipe'
 
 export function RecipesPage() {
@@ -37,7 +37,7 @@ export function RecipesPage() {
         title="Rezepte"
         action={
           <Link
-            to="/rezepte/neu"
+            to={method === 'all' ? '/rezepte/neu' : `/rezepte/neu?methode=${method}`}
             className="flex h-12 items-center gap-1.5 rounded-xl bg-surface px-4 font-medium active:bg-line"
           >
             <Plus size={20} aria-hidden />
@@ -61,11 +61,11 @@ export function RecipesPage() {
           />
         </div>
         <Choice
-          label="Methode"
+          label="Art"
           hideLabel
           value={method}
           onChange={(value) => setFilter({ method: value })}
-          options={[{ value: 'all', label: 'Alle' }, ...METHOD_OPTIONS]}
+          options={[{ value: 'all', label: 'Alle' }, ...RECIPE_KIND_OPTIONS]}
         />
       </div>
 
@@ -82,14 +82,14 @@ export function RecipesPage() {
                     )}
                   </span>
                   <span className="block truncate text-muted">
-                    {recipe.description || METHOD_LABELS[recipe.method]}
+                    {recipe.description || RECIPE_KIND_LABELS[recipe.method]}
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState title="Nichts gefunden">Versuch ein anderes Wort oder stell die Methode auf „Alle“.</EmptyState>
+          <EmptyState title="Nichts gefunden">Versuch ein anderes Wort oder tippe oben auf „Alle“.</EmptyState>
         ))}
     </>
   )

@@ -30,6 +30,7 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 const isText = (value: unknown) => typeof value === 'string'
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value)
 const isMethod = (value: unknown) => value === 'espresso' || value === 'pourover'
+const isRecipeKind = (value: unknown) => isMethod(value) || value === 'syrup'
 
 /** Felder, ohne die die App nicht arbeiten könnte. */
 const REQUIRED: Record<TableName, Record<string, (value: unknown) => boolean>> = {
@@ -41,7 +42,7 @@ const REQUIRED: Record<TableName, Record<string, (value: unknown) => boolean>> =
     doseGrams: isNumber, outGrams: isNumber, pours: Array.isArray,
   },
   pins: { beanId: isText, method: isMethod, brewId: isText },
-  recipes: { name: isText, method: isMethod, ingredients: Array.isArray, steps: Array.isArray },
+  recipes: { name: isText, method: isRecipeKind, ingredients: Array.isArray, steps: Array.isArray },
   settings: { defaultGrinderId: isText, targets: isObject, machine: isObject, kettleTemperatures: Array.isArray },
 }
 

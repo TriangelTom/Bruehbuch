@@ -28,10 +28,11 @@ describe('Datenbank', () => {
     expect(await database.grinders.count()).toBe(1)
   })
 
-  it('bringt die zehn Startrezepte mit', async () => {
+  it('bringt die Startrezepte mit', async () => {
     expect((await database.recipes.toArray()).map((recipe) => recipe.name).sort()).toEqual([
       'Affogato', 'Americano', 'Cappuccino', 'Espresso', 'Espresso Tonic',
-      'Flat White', 'Iced Latte', 'Iced Pour Over', 'Latte Macchiato', 'Pour Over',
+      'Flat White', 'Iced Latte', 'Iced Pour Over', 'Karamellsirup', 'Latte Macchiato', 'Pour Over',
+      'Vanillesirup', 'Zimtsirup',
     ])
   })
 
@@ -45,8 +46,24 @@ describe('Datenbank', () => {
     await old.table('settings').add({ id: SETTINGS_ID, marker: true })
     old.close()
 
-    expect(await database.recipes.count()).toBe(10)
+    expect(await database.recipes.count()).toBe(13)
     expect((await database.beans.get('alt'))?.name).toBe('Meine Bohne')
     expect(await database.settings.get(SETTINGS_ID)).toMatchObject({ marker: true })
+  })
+
+  it('reicht Sirups nach, behält eigene Änderungen und fragt beim Abgleich noch einmal nach allem', async () => {
+    const old = new Dexie(name)
+    old.version(3).stores({
+      beans: 'id, updatedAt', photos: 'id, updatedAt', grinders: 'id, updatedAt',
+      brews: 'id, brewedAt, updatedAt, [beanId+method+brewedAt]', pins: 'id, beanId, updatedAt',
+      recipes: 'id, method, updatedAt', settings: 'id', sync: 'id',
+    })
+    await old.table('recipes').add({ id: 'starter-espresso', name: 'Mein Espresso', method: 'espresso', updatedAt: 5 })
+    await old.table('sync').add({ id: 'state', key: 'k', rev: 42, synced: { 'recipes:starter-espresso': 5 } })
+    old.close()
+
+    expect(await database.recipes.where('method').equals('syrup').count()).toBe(3)
+    expect((await database.recipes.get('starter-espresso'))?.name).toBe('Mein Espresso')
+    expect(await database.sync.get('state')).toMatchObject({ key: 'k', rev: 0, synced: { 'recipes:starter-espresso': 5 } })
   })
 })

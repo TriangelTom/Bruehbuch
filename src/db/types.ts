@@ -9,6 +9,8 @@ export interface BaseRecord {
 }
 
 export type Method = 'espresso' | 'pourover'
+/** Sirups sind Rezepte, aber keine Methode für einen Bezug. */
+export type RecipeKind = Method | 'syrup'
 export type Taste = 'sour' | 'balanced' | 'bitter' | 'watery'
 export type RoastLevel = 'light' | 'medium' | 'dark'
 
@@ -84,7 +86,7 @@ export interface RecipeStep {
 
 export interface Recipe extends BaseRecord {
   name: string
-  method: Method
+  method: RecipeKind
   description: string
   ingredients: string[]
   steps: RecipeStep[]

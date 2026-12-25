@@ -1,6 +1,8 @@
-import type { Method, Recipe, RecipeStep } from './types'
+import type { Recipe, RecipeKind, RecipeStep } from './types'
 
 const DOUBLE_SHOT = '1 doppelter Espresso (18 g Kaffee, 36 g in der Tasse)'
+const BOTTLE =
+  'Abkühlen lassen und in eine saubere, heiß ausgespülte Flasche füllen. Hält im Kühlschrank etwa 2 Wochen.'
 
 const step = (text: string, timerSeconds: number | null = null): RecipeStep => ({ text, timerSeconds })
 const pullShot = (text = 'Doppelten Espresso beziehen und bei 36 g stoppen.') => step(text, 28)
@@ -8,7 +10,7 @@ const pullShot = (text = 'Doppelten Espresso beziehen und bei 36 g stoppen.') =>
 function recipe(
   key: string,
   name: string,
-  method: Method,
+  method: RecipeKind,
   description: string,
   ingredients: string[],
   steps: RecipeStep[],
@@ -126,6 +128,38 @@ export function starterRecipes(): Recipe[] {
       step('Langsam in Kreisen bis 160 g aufgießen.', 50),
       step('Durchlaufen lassen.', 50),
       step('Kanne schwenken, bis der Kaffee kalt ist, und auf frischem Eis servieren.'),
+    ]),
+    recipe('vanilla-syrup', 'Vanillesirup', 'syrup', 'Der Klassiker für Latte und Cappuccino. Ergibt etwa 300 ml, 2 bis 3 TL pro Tasse.', [
+      '200 g Zucker',
+      '200 ml Wasser',
+      '1 Vanilleschote (oder 2 TL Vanilleextrakt)',
+    ], [
+      step('Vanilleschote längs aufschneiden und das Mark herauskratzen.'),
+      step('Zucker, Wasser, Mark und Schote in einem Topf unter Rühren aufkochen, bis sich der Zucker gelöst hat.'),
+      step('Bei kleiner Hitze leise köcheln lassen.', 300),
+      step('Vom Herd nehmen und zugedeckt mindestens 30 Minuten ziehen lassen. Vanilleextrakt erst jetzt einrühren.'),
+      step(`Schote herausnehmen. ${BOTTLE}`),
+    ]),
+    recipe('caramel-syrup', 'Karamellsirup', 'syrup', 'Kräftig und leicht herb. Ergibt etwa 250 ml, 2 bis 3 TL pro Tasse.', [
+      '200 g Zucker',
+      '150 ml heißes Wasser',
+      '1 Prise Salz',
+    ], [
+      step('Zucker in einem hohen, trockenen Topf bei mittlerer Hitze schmelzen. Nicht rühren, nur den Topf schwenken.'),
+      step('Sobald der Zucker bernsteinfarben ist, sofort vom Herd nehmen. Wird er dunkler, schmeckt er bitter.'),
+      step('Vorsichtig: Das heiße Wasser in kleinen Schlucken zugeben. Es spritzt und dampft stark, also Abstand halten.'),
+      step('Zurück auf den Herd stellen und unter Rühren leise köcheln lassen, bis sich alles gelöst hat.', 180),
+      step(`Salz einrühren. ${BOTTLE}`),
+    ]),
+    recipe('cinnamon-syrup', 'Zimtsirup', 'syrup', 'Warm und würzig, gut im Cappuccino. Ergibt etwa 300 ml, 2 bis 3 TL pro Tasse.', [
+      '200 g brauner Zucker',
+      '200 ml Wasser',
+      '3 Zimtstangen',
+    ], [
+      step('Zucker, Wasser und Zimtstangen in einem Topf unter Rühren aufkochen, bis sich der Zucker gelöst hat.'),
+      step('Bei kleiner Hitze leise köcheln lassen.', 600),
+      step('Vom Herd nehmen und zugedeckt etwa 1 Stunde ziehen lassen.'),
+      step(`Zimtstangen herausnehmen. ${BOTTLE}`),
     ]),
   ]
 }

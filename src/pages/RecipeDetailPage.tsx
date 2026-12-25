@@ -7,7 +7,7 @@ import { getBrew } from '../db/brews'
 import { changedOriginal, deleteRecipe, getRecipe, restoreOriginal, setFavorite } from '../db/recipes'
 import type { RecipeStep } from '../db/types'
 import { beep, prepareBeep } from '../lib/beep'
-import { METHOD_LABELS } from '../lib/labels'
+import { RECIPE_KIND_LABELS } from '../lib/labels'
 import { formatSeconds } from '../lib/number'
 import { timerPosition } from '../lib/recipe'
 import { useStopwatch } from '../lib/stopwatch'
@@ -57,7 +57,7 @@ export function RecipeDetailPage() {
         }
       />
       <p className="-mt-6 mb-8 text-muted">
-        {METHOD_LABELS[recipe.method]}
+        {RECIPE_KIND_LABELS[recipe.method]}
         {recipe.description && <span className="mt-2 block whitespace-pre-wrap">{recipe.description}</span>}
       </p>
 
@@ -76,12 +76,14 @@ export function RecipeDetailPage() {
       {recipe.steps.length > 0 && <Steps steps={recipe.steps} />}
 
       <div className="space-y-2">
-        <Link
-          to={source ? `/bezug/neu?von=${source.id}` : `/bezug/neu?methode=${recipe.method}`}
-          className={buttonStyles.primary}
-        >
-          Bezug erfassen
-        </Link>
+        {recipe.method !== 'syrup' && (
+          <Link
+            to={source ? `/bezug/neu?von=${source.id}` : `/bezug/neu?methode=${recipe.method}`}
+            className={buttonStyles.primary}
+          >
+            Bezug erfassen
+          </Link>
+        )}
         {changedOriginal(recipe) && (
           <button type="button" className={buttonStyles.secondary} onClick={() => void restoreOriginal(recipe)}>
             Original wiederherstellen

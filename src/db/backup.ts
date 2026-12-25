@@ -1,10 +1,12 @@
 import { db } from './db'
 import { SETTINGS_ID } from './defaults'
 import { decodePhoto, encodePhoto, isObject, isValid, TABLES, type Tables } from './records'
+import { starterRecipes } from './starterRecipes'
 import type { BaseRecord, Photo } from './types'
 
 const FORMAT = 'bruehbuch-backup'
-const VERSION = 1
+/** Version 2 kennt Sirup-Rezepte. Ältere Apps bitten dann um ein Update, statt einen Fehler zu melden. */
+const VERSION = 2
 
 export interface Backup {
   exportedAt: number
@@ -98,6 +100,9 @@ export async function replaceWithBackup({ tables }: Backup) {
       await db.table(name).clear()
       await db.table(name).bulkPut(tables[name])
     }
+    // Ältere Backups kennen neuere Startrezepte noch nicht.
+    const known = new Set(tables.recipes.map((row) => row.id))
+    await db.recipes.bulkAdd(starterRecipes().filter((recipe) => !known.has(recipe.id)))
   })
 }
 

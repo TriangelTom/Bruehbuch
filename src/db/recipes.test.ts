@@ -19,10 +19,14 @@ describe('Rezepte', () => {
     const id = await saveRecipe(null, input)
     await saveRecipe(id, { ...input, name: 'Anders' })
     expect(await getRecipe(id)).toMatchObject({ name: 'Anders', builtIn: false })
-    expect(await listRecipes()).toHaveLength(11)
+    expect(await listRecipes()).toHaveLength(14)
     await deleteRecipe(id)
     expect(await getRecipe(id)).toBeNull()
-    expect(await listRecipes()).toHaveLength(10)
+    expect(await listRecipes()).toHaveLength(13)
+  })
+  it('speichert eigene Sirups', async () => {
+    const id = await saveRecipe(null, { ...input, name: 'Lavendelsirup', method: 'syrup' })
+    expect(await getRecipe(id)).toMatchObject({ method: 'syrup', builtIn: false })
   })
   it('zeigt Favoriten zuerst und behält sie beim Bearbeiten', async () => {
     const id = await saveRecipe(null, input)

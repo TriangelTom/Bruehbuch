@@ -11,7 +11,7 @@ describe('Suche', () => {
     expect(find('TONIC')).toEqual(['Espresso Tonic'])
     expect(find('vanilleeis')).toEqual(['Affogato'])
     expect(find('eiswurfel milch')).toEqual(['Iced Latte'])
-    expect(find('  ')).toHaveLength(10)
+    expect(find('  ')).toHaveLength(13)
     expect(find('tee')).toEqual([])
   })
 })

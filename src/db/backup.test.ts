@@ -62,6 +62,14 @@ describe('Export und Import', () => {
     await replaceWithBackup(parseBackup(file))
     expect(await listBeans(false)).toEqual([])
   })
+
+  it('behält Sirup-Rezepte, auch wenn das Backup sie noch nicht kennt', async () => {
+    const file = JSON.parse(await createBackup())
+    file.version = 1
+    file.tables.recipes = file.tables.recipes.filter((recipe: { method: string }) => recipe.method !== 'syrup')
+    await replaceWithBackup(parseBackup(JSON.stringify(file)))
+    expect(await listRecipes()).toHaveLength(13)
+  })
 })
 
 describe('Zusammenführen', () => {
@@ -76,7 +84,7 @@ describe('Zusammenführen', () => {
     expect(await mergeBackup(parseBackup(file))).toEqual({ added: 2, updated: 0 })
     expect((await listBeans(false)).map((b) => b.name).sort()).toEqual(['Ihre', 'Seine'])
     expect(await listBrews()).toHaveLength(2)
-    expect(await listRecipes()).toHaveLength(10)
+    expect(await listRecipes()).toHaveLength(13)
 
     expect(await mergeBackup(parseBackup(file))).toEqual({ added: 0, updated: 0 })
     expect(await listBrews()).toHaveLength(2)
