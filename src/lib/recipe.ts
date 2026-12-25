@@ -8,7 +8,7 @@ export type RecipeInput = Pick<
 >
 
 /** Groß- und Kleinschreibung sowie Akzente spielen bei der Suche keine Rolle. */
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{Diacritic}/gu, '')
 }
 

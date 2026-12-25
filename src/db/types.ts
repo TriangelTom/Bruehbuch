@@ -69,6 +69,8 @@ export interface Brew extends BaseRecord {
   notes: string
   /** Wer den Bezug gemacht hat. Fehlt bei Bezügen aus Version 1. */
   person?: string | null
+  /** Von jemand anderem geteilt: dient als Vorlage, zählt aber nicht als eigener Bezug. */
+  shared?: boolean
 }
 
 /** Bestes Setup. Die ID ist `bohne:methode`, dadurch gibt es immer nur eines. */

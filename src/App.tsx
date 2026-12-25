@@ -11,6 +11,7 @@ import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipeFormPage } from './pages/RecipeFormPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { SharedPage } from './pages/SharedPage'
 
 export function App() {
   return (
@@ -21,6 +22,7 @@ export function App() {
         <Route path="bohnen/:id" element={<BeanDetailPage />} />
         <Route path="rezepte" element={<RecipesPage />} />
         <Route path="rezepte/:id" element={<RecipeDetailPage />} />
+        <Route path="geteilt/:code?" element={<SharedPage />} />
         <Route path="verlauf" element={<HistoryPage />} />
         <Route path="verlauf/:id" element={<BrewDetailPage />} />
         <Route path="einstellungen" element={<SettingsPage />} />

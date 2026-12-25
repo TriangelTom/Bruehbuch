@@ -6,7 +6,7 @@ import { formatBrewTime, formatRatio, formatTemperature } from '../lib/brew'
 import { formatMoment } from '../lib/date'
 import { type Advice, formatChange } from '../lib/dialIn'
 import { METHOD_LABELS, TASTE_LABELS } from '../lib/labels'
-import { formatNumber } from '../lib/number'
+import { formatNumber, formatSeconds } from '../lib/number'
 import { buttonStyles } from './ui'
 
 const TASTES: Taste[] = ['sour', 'balanced', 'bitter', 'watery']
@@ -60,7 +60,7 @@ export function RatingChoice({ value, onChange }: { value: number | null; onChan
   )
 }
 
-function Stars({ value }: { value: number }) {
+export function Stars({ value }: { value: number }) {
   return (
     <span role="img" aria-label={`${value} von 5 Sternen`} className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -76,8 +76,13 @@ function Stars({ value }: { value: number }) {
   )
 }
 
+type SetupBrew = Pick<
+  Brew,
+  'method' | 'grind' | 'seconds' | 'doseGrams' | 'outGrams' | 'temperatureC' | 'temperatureLevel'
+>
+
 /** Die Werte zum Nachmachen, groß genug, um sie von der Mühle aus zu lesen. */
-export function SetupValues({ brew }: { brew: Brew }) {
+export function SetupValues({ brew }: { brew: SetupBrew }) {
   const temperature = formatTemperature(brew)
   const values = [
     ['Mahlgrad', formatNumber(brew.grind)],
@@ -99,6 +104,29 @@ export function SetupValues({ brew }: { brew: Brew }) {
   )
 }
 
+/** Blooming und Aufgüsse. Zeigt nichts, wenn es keine gibt. */
+export function PourList({ brew: { bloom, pours } }: { brew: Pick<Brew, 'bloom' | 'pours'> }) {
+  if (!bloom && pours.length === 0) return null
+  return (
+    <ol className="divide-y divide-line">
+      {bloom && (
+        <li className="flex justify-between py-3">
+          <span>Blooming</span>
+          <span className="tabular-nums">
+            {formatNumber(bloom.waterGrams)} g, {bloom.seconds} s
+          </span>
+        </li>
+      )}
+      {pours.map((pour, index) => (
+        <li key={index} className="flex justify-between py-3">
+          <span>Aufguss bei {formatSeconds(pour.atSeconds)}</span>
+          <span className="tabular-nums">bis {formatNumber(pour.totalWaterGrams)} g</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function BrewRow({ entry: { brew, bean, pinned } }: { entry: BrewWithBean }) {
   const arrow = brew.method === 'espresso' ? '→' : '+'
   const facts = [
@@ -114,7 +142,7 @@ export function BrewRow({ entry: { brew, bean, pinned } }: { entry: BrewWithBean
       </span>
       <span className="block tabular-nums">{facts.join(' · ')}</span>
       <span className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-        <span>{formatMoment(brew.brewedAt)}</span>
+        <span>{brew.shared ? 'Geteilt' : formatMoment(brew.brewedAt)}</span>
         <span>{METHOD_LABELS[brew.method]}</span>
         {brew.person && <span>{brew.person}</span>}
         {brew.taste && <span>{TASTE_LABELS[brew.taste]}</span>}

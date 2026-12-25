@@ -1,12 +1,11 @@
 import { Share, X } from 'lucide-react'
 import { useState } from 'react'
+import { isInstalled } from '../lib/send'
 
 const KEY = 'install-hint-hidden'
 
 function shouldShow(): boolean {
-  const installed =
-    matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true)
-  return !installed && matchMedia('(pointer: coarse)').matches && !localStorage.getItem(KEY)
+  return !isInstalled() && matchMedia('(pointer: coarse)').matches && !localStorage.getItem(KEY)
 }
 
 /** Erklärt die Installation, solange die App nur im Browser läuft. */

@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import type { SyncState } from '../db/types'
 import { formatMoment } from '../lib/date'
 import { setPerson, usePerson } from '../lib/person'
+import { sendText } from '../lib/send'
 import { decodeAccess, encodeAccess, normalizeUrl } from '../sync/access'
 import { connect, disconnect, requestSync, SyncError, useSyncStatus } from '../sync/manager'
 import { buttonStyles, Section, TextField, TextInput } from './ui'
@@ -70,19 +71,6 @@ function Connected({ state }: { state: SyncState }) {
   const [shared, setShared] = useState('')
   const [asking, setAsking] = useState(false)
 
-  async function invite() {
-    const text = encodeAccess(state)
-    try {
-      if (navigator.share) await navigator.share({ text })
-      else {
-        await navigator.clipboard.writeText(text)
-        setShared('Einladung kopiert.')
-      }
-    } catch (reason) {
-      if (!(reason instanceof DOMException && reason.name === 'AbortError')) setShared(text)
-    }
-  }
-
   return (
     <div className="space-y-2">
       <p className="font-medium">Verbunden mit {new URL(state.url).host}</p>
@@ -102,7 +90,7 @@ function Connected({ state }: { state: SyncState }) {
         <RefreshCw size={20} aria-hidden />
         Jetzt abgleichen
       </button>
-      <button type="button" className={buttonStyles.secondary} onClick={() => void invite()}>
+      <button type="button" className={buttonStyles.secondary} onClick={() => void sendText(encodeAccess(state)).then(setShared)}>
         <Share size={20} aria-hidden />
         Zweites Handy einladen
       </button>

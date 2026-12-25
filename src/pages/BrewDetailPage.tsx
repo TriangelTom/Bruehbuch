@@ -1,13 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Pin, PinOff } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { AdviceCard, RatingChoice, SetupValues, TasteChoice } from '../components/brew'
+import { AdviceCard, PourList, RatingChoice, SetupValues, Stars, TasteChoice } from '../components/brew'
+import { ShareButton } from '../components/ShareButton'
 import { BackHeader, buttonStyles, ConfirmDelete, EmptyState } from '../components/ui'
 import { adviceFor, deleteBrew, getBrew, isPinned, pinBrew, rateBrew, unpinBrew } from '../db/brews'
 import { db } from '../db/db'
+import { createShare } from '../db/share'
 import { formatMoment } from '../lib/date'
-import { METHOD_LABELS } from '../lib/labels'
-import { formatNumber, formatSeconds } from '../lib/number'
+import { METHOD_LABELS, TASTE_LABELS } from '../lib/labels'
 
 export function BrewDetailPage() {
   const { id = '' } = useParams()
@@ -15,9 +16,11 @@ export function BrewDetailPage() {
   const data = useLiveQuery(async () => {
     const brew = await getBrew(id)
     if (!brew) return null
+    const bean = await db.beans.get(brew.beanId)
     return {
       brew,
-      bean: await db.beans.get(brew.beanId),
+      bean,
+      share: bean ? await createShare(bean, [brew]) : null,
       grinder: await db.grinders.get(brew.grinderId),
       pinned: await isPinned(id),
       advice: await adviceFor(brew),
@@ -34,11 +37,12 @@ export function BrewDetailPage() {
     )
   }
 
-  const { brew, bean, grinder, pinned, advice } = data
+  const { brew, bean, share, grinder, pinned, advice } = data
+  const back = brew.shared ? `/bohnen/${brew.beanId}` : '/verlauf'
   return (
     <>
       <BackHeader
-        to="/verlauf"
+        to={back}
         title={bean?.name ?? 'Bezug'}
         action={
           <Link
@@ -51,64 +55,64 @@ export function BrewDetailPage() {
         }
       />
       <p className="-mt-6 mb-6 text-muted">
-        {[METHOD_LABELS[brew.method], formatMoment(brew.brewedAt), brew.person].filter(Boolean).join(' · ')}
+        {[METHOD_LABELS[brew.method], brew.shared ? 'Mit dir geteilt' : formatMoment(brew.brewedAt), brew.person].filter(Boolean).join(' · ')}
       </p>
 
       <div className="mb-8">
         <SetupValues brew={brew} />
       </div>
 
-      {(brew.bloom || brew.pours.length > 0) && (
-        <ol className="mb-8 divide-y divide-line">
-          {brew.bloom && (
-            <li className="flex justify-between py-3">
-              <span>Blooming</span>
-              <span className="tabular-nums">
-                {formatNumber(brew.bloom.waterGrams)} g, {brew.bloom.seconds} s
-              </span>
-            </li>
-          )}
-          {brew.pours.map((pour, index) => (
-            <li key={index} className="flex justify-between py-3">
-              <span>Aufguss bei {formatSeconds(pour.atSeconds)}</span>
-              <span className="tabular-nums">bis {formatNumber(pour.totalWaterGrams)} g</span>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <div className="mb-8 space-y-6">
-        <TasteChoice value={brew.taste} onChange={(taste) => void rateBrew(brew.id, { taste })} />
-        {advice ? (
-          <AdviceCard advice={advice} brewId={brew.id} />
-        ) : (
-          <p className="text-muted">Wähle den Geschmack, dann bekommst du einen Vorschlag für den nächsten Bezug.</p>
-        )}
-        <RatingChoice value={brew.rating} onChange={(rating) => void rateBrew(brew.id, { rating })} />
+      <div className="mb-8">
+        <PourList brew={brew} />
       </div>
+
+      {brew.shared ? (
+        <p className="mb-8 flex items-center gap-3 text-muted">
+          {brew.taste && TASTE_LABELS[brew.taste]}
+          {brew.rating !== null && <Stars value={brew.rating} />}
+        </p>
+      ) : (
+        <div className="mb-8 space-y-6">
+          <TasteChoice value={brew.taste} onChange={(taste) => void rateBrew(brew.id, { taste })} />
+          {advice ? (
+            <AdviceCard advice={advice} brewId={brew.id} />
+          ) : (
+            <p className="text-muted">Wähle den Geschmack, dann bekommst du einen Vorschlag für den nächsten Bezug.</p>
+          )}
+          <RatingChoice value={brew.rating} onChange={(rating) => void rateBrew(brew.id, { rating })} />
+        </div>
+      )}
       {brew.notes && <p className="mb-8 break-words whitespace-pre-wrap">{brew.notes}</p>}
 
       <div className="space-y-2">
+        {brew.shared && (
+          <Link to={`/bezug/neu?von=${brew.id}`} className={buttonStyles.primary}>
+            Mit diesen Werten starten
+          </Link>
+        )}
         <button
           type="button"
-          className={pinned || advice?.change ? buttonStyles.secondary : buttonStyles.primary}
+          className={pinned || advice?.change || brew.shared ? buttonStyles.secondary : buttonStyles.primary}
           onClick={() => void (pinned ? unpinBrew(brew.id) : pinBrew(brew))}
         >
           {pinned ? <PinOff size={20} aria-hidden /> : <Pin size={20} aria-hidden />}
           {pinned ? 'Vom besten Setup lösen' : 'Als bestes Setup anpinnen'}
         </button>
-        <Link to={`/bezug/neu?von=${brew.id}`} className={buttonStyles.secondary}>
-          Nochmal so
-        </Link>
+        {!brew.shared && (
+          <Link to={`/bezug/neu?von=${brew.id}`} className={buttonStyles.secondary}>
+            Nochmal so
+          </Link>
+        )}
         <Link to={`/rezepte/neu?bezug=${brew.id}`} className={buttonStyles.secondary}>
           Als Rezept speichern
         </Link>
+        {share && <ShareButton label="Bezug teilen" share={share} />}
         <ConfirmDelete
           label="Bezug löschen"
           question="Diesen Bezug löschen? Das lässt sich nicht rückgängig machen."
           onConfirm={async () => {
             await deleteBrew(brew.id)
-            navigate('/verlauf', { replace: true })
+            navigate(back, { replace: true })
           }}
         />
       </div>

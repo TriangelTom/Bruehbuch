@@ -216,7 +216,7 @@ function BrewForm({ brewId, initial, tip: initialTip, beans, settings, grinder }
         <div className="space-y-2">
           <NumberField
             label="Zeit"
-            hint={!timeIsFresh && draft.seconds !== null ? 'wie letztes Mal' : undefined}
+            hint={!timeIsFresh && draft.seconds !== null ? 'vorausgefüllt' : undefined}
             unit={isEspresso ? 's' : undefined}
             asTime={!isEspresso}
             step={isEspresso ? 1 : 5}

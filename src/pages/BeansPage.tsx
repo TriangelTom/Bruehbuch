@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus } from 'lucide-react'
+import { ClipboardPaste, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BeanThumb } from '../components/BeanPhoto'
@@ -60,6 +60,12 @@ export function BeansPage() {
             Bohne anlegen
           </Link>
         </>
+      )}
+      {view === 'active' && (
+        <Link to="/geteilt" className={`${buttonStyles.secondary} ${beans.length > 0 ? 'mt-8' : 'mt-2'}`}>
+          <ClipboardPaste size={20} aria-hidden />
+          Geteiltes einfügen
+        </Link>
       )}
     </>
   )

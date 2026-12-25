@@ -2,8 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Archive, ArchiveRestore, History, Pencil, Plus } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePhoto } from '../components/BeanPhoto'
+import { BrewRow } from '../components/brew'
+import { ShareButton } from '../components/ShareButton'
 import { BackHeader, buttonStyles, ConfirmDelete, EmptyState } from '../components/ui'
 import { deleteBean, getBean, setArchived } from '../db/beans'
+import { listSharedBrews } from '../db/brews'
+import { createBeanShare } from '../db/share'
 import { formatDate, roastAge } from '../lib/date'
 import { ROAST_LABELS } from '../lib/labels'
 import { formatNumber } from '../lib/number'
@@ -11,11 +15,15 @@ import { formatNumber } from '../lib/number'
 export function BeanDetailPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const bean = useLiveQuery(() => getBean(id), [id])
+  const data = useLiveQuery(async () => {
+    const bean = await getBean(id)
+    return { bean, shared: await listSharedBrews(id), share: bean && (await createBeanShare(bean)) }
+  }, [id])
+  const bean = data?.bean
   const photoUrl = usePhoto(bean?.photoId)
 
-  if (bean === undefined) return <BackHeader to="/bohnen" title="" />
-  if (bean === null) {
+  if (data === undefined) return <BackHeader to="/bohnen" title="" />
+  if (!bean) {
     return (
       <>
         <BackHeader to="/bohnen" title="Bohne" />
@@ -24,6 +32,7 @@ export function BeanDetailPage() {
     )
   }
 
+  const { shared, share } = data
   const facts = [
     ['Rösterei', bean.roaster],
     ['Herkunft', bean.origin],
@@ -66,6 +75,19 @@ export function BeanDetailPage() {
       )}
       {bean.notes && <p className="mb-8 break-words whitespace-pre-wrap">{bean.notes}</p>}
 
+      {shared.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-1 text-lg font-semibold">Mit dir geteilt</h2>
+          <ul className="-mx-3">
+            {shared.map((entry) => (
+              <li key={entry.brew.id}>
+                <BrewRow entry={entry} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="space-y-2">
         {!bean.archivedAt && (
           <Link to={`/bezug/neu?bohne=${bean.id}`} className={buttonStyles.primary}>
@@ -77,6 +99,9 @@ export function BeanDetailPage() {
           <History size={20} aria-hidden />
           Bezüge ansehen
         </Link>
+        {share && (
+          <ShareButton label={share.brews.length > 0 ? 'Bohne mit bestem Setup teilen' : 'Bohne teilen'} share={share} />
+        )}
         <button
           type="button"
           className={buttonStyles.secondary}

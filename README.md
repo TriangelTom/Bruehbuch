@@ -37,6 +37,13 @@ Abgeglichen werden Bohnen, Fotos, Bezüge, bestes Setup, Mühle und Rezepte. Zie
 bleiben auf dem Gerät. Haben zwei Handys denselben Eintrag geändert, gewinnt die neuere Fassung.
 Die Daten liegen in `/config/bruehbuch.db`.
 
+## Einzelne Bohnen oder Bezüge teilen
+
+„Bezug teilen" und „Bohne teilen" erzeugen einen Link, der die Werte selbst enthält. Es liegt nichts auf einem
+Server. Name der Person, Datum, Fotos und die Notizen zur Bohne sind nicht dabei. Beim Empfänger kommt alles
+zusätzlich dazu, eigene Einträge werden nie überschrieben. In der installierten App öffnet man den Link über
+Bohnen, „Geteiltes einfügen".
+
 ## Entwickeln
 
 ```sh
