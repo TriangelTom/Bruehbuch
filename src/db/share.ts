@@ -1,7 +1,7 @@
 import { newId } from '../lib/id'
 import { formatNumber } from '../lib/number'
 import { normalize } from '../lib/recipe'
-import type { Share, SharedBrew } from '../lib/share'
+import { type Share, type SharedBrew, shortId } from '../lib/share'
 import { listBeans } from './beans'
 import { getSetup } from './brews'
 import { db } from './db'
@@ -10,7 +10,7 @@ import type { Bean, Brew, Grinder } from './types'
 // Aus der ID beim Absender abgeleitet: Zweimal öffnen legt nichts doppelt an, auch nicht auf zwei
 // abgeglichenen Handys.
 const PREFIX = 'shared-'
-const sourceId = (id: string) => (id.startsWith(PREFIX) ? id.slice(PREFIX.length) : id)
+const sourceId = (id: string) => shortId(id.startsWith(PREFIX) ? id.slice(PREFIX.length) : id)
 
 /** Stellt eine Bohne mit den angegebenen Bezügen zum Verschicken zusammen. */
 export async function createShare(bean: Bean, brews: Brew[]): Promise<Share> {
@@ -103,12 +103,12 @@ export async function inspectShare(share: Share): Promise<Incoming> {
   }
 }
 
-/** Sucht unter der ID des Absenders (eigenes oder abgeglichenes) und unter der, die beim Übernehmen entsteht. */
+/** Sucht nach dem Anfang der ID: unter der des Absenders (eigenes oder abgeglichenes) und unter der, die beim Übernehmen entsteht. */
 async function findBean(id: string): Promise<Bean | undefined> {
-  return (await db.beans.bulkGet([id, PREFIX + id])).find((bean) => bean && !bean.deletedAt)
+  return db.beans.where('id').startsWithAnyOf(id, PREFIX + id).filter((bean) => !bean.deletedAt).first()
 }
 async function findBrew(id: string): Promise<Brew | undefined> {
-  return (await db.brews.bulkGet([id, PREFIX + id])).find((brew) => brew && !brew.deletedAt)
+  return db.brews.where('id').startsWithAnyOf(id, PREFIX + id).filter((brew) => !brew.deletedAt).first()
 }
 
 /**

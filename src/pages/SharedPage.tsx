@@ -9,11 +9,12 @@ import type { Grinder } from '../db/types'
 import { METHOD_LABELS, ROAST_LABELS, TASTE_LABELS } from '../lib/labels'
 import { formatNumber } from '../lib/number'
 import { isInstalled } from '../lib/send'
-import { decodeShare, findShareCode } from '../lib/share'
+import { decodeShare, readableCode } from '../lib/share'
 
 /** Ziel eines geteilten Links: erst zeigen, was drin ist, gespeichert wird nur auf Wunsch. */
 export function SharedPage() {
-  const { code } = useParams()
+  // Der Code enthält Schrägstriche, deshalb zählt alles hinter „geteilt/“.
+  const { '*': code } = useParams()
   return code ? <Preview key={code} code={code} /> : <Paste />
 }
 
@@ -23,8 +24,8 @@ function Paste() {
   const [error, setError] = useState('')
 
   function open(value: string) {
-    const code = findShareCode(value)
-    if (code && decodeShare(code)) navigate(`/geteilt/${code}`, { replace: true })
+    const code = readableCode(value)
+    if (code) navigate(`/geteilt/${code}`, { replace: true })
     else setError('Darin steckt kein vollständiger Brühbuch-Link. Kopiere am besten die ganze Nachricht.')
   }
 

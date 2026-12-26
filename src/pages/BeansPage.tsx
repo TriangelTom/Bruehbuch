@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ClipboardPaste, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { BeanThumb } from '../components/BeanPhoto'
 import { buttonStyles, Choice, EmptyState, PageHeader } from '../components/ui'
 import { listBeans } from '../db/beans'
 import type { Bean } from '../db/types'
 import { roastAge } from '../lib/date'
+import { readableCode } from '../lib/share'
 
 export function BeansPage() {
   const [view, setView] = useState<'active' | 'archive'>('active')
@@ -62,12 +63,31 @@ export function BeansPage() {
         </>
       )}
       {view === 'active' && (
-        <Link to="/geteilt" className={`${buttonStyles.secondary} ${beans.length > 0 ? 'mt-8' : 'mt-2'}`}>
-          <ClipboardPaste size={20} aria-hidden />
-          Geteiltes einfügen
-        </Link>
+        <div className={beans.length > 0 ? 'mt-8' : 'mt-2'}>
+          <PasteButton />
+        </div>
       )}
     </>
+  )
+}
+
+/** Liegt schon eine geteilte Nachricht in der Zwischenablage, geht es direkt zur Vorschau. */
+function PasteButton() {
+  const navigate = useNavigate()
+  async function paste() {
+    let code: string | null = null
+    try {
+      code = readableCode(await navigator.clipboard.readText())
+    } catch {
+      // Nicht erlaubt oder nicht möglich: Die nächste Seite bietet ein Feld zum Einsetzen.
+    }
+    navigate(code ? `/geteilt/${code}` : '/geteilt')
+  }
+  return (
+    <button type="button" className={buttonStyles.secondary} onClick={() => void paste()}>
+      <ClipboardPaste size={20} aria-hidden />
+      Geteiltes einfügen
+    </button>
   )
 }
 

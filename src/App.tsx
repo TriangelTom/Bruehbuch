@@ -22,7 +22,7 @@ export function App() {
         <Route path="bohnen/:id" element={<BeanDetailPage />} />
         <Route path="rezepte" element={<RecipesPage />} />
         <Route path="rezepte/:id" element={<RecipeDetailPage />} />
-        <Route path="geteilt/:code?" element={<SharedPage />} />
+        <Route path="geteilt/*" element={<SharedPage />} />
         <Route path="verlauf" element={<HistoryPage />} />
         <Route path="verlauf/:id" element={<BrewDetailPage />} />
         <Route path="einstellungen" element={<SettingsPage />} />
